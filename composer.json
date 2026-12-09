@@ -1,0 +1,32 @@
+{
+    "name": "trendyminds/statamic-toolkit",
+    "description": "Admin changes lock and database export for TrendyMinds Statamic sites",
+    "type": "statamic-addon",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Trendyminds\\StatamicToolkit\\": "src"
+        }
+    },
+    "require": {
+        "php": "^8.3",
+        "statamic/cms": "^6.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.13"
+    },
+    "extra": {
+        "statamic": {
+            "name": "Toolkit",
+            "description": "Admin changes lock and database export for TrendyMinds Statamic sites"
+        },
+        "laravel": {
+            "providers": [
+                "Trendyminds\\StatamicToolkit\\ServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
