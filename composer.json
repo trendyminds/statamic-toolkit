@@ -8,12 +8,23 @@
             "Trendyminds\\StatamicToolkit\\": "src"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Trendyminds\\StatamicToolkit\\Tests\\": "tests"
+        }
+    },
     "require": {
         "php": "^8.3",
         "statamic/cms": "^6.0"
     },
     "require-dev": {
-        "laravel/pint": "^1.13"
+        "laravel/pint": "^1.13",
+        "orchestra/testbench": "^10.8 || ^11.0",
+        "pestphp/pest": "^4.7"
+    },
+    "scripts": {
+        "test": "pest",
+        "lint": "pint"
     },
     "extra": {
         "statamic": {
@@ -27,6 +38,10 @@
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "pixelfear/composer-dist-plugin": true
+        }
     }
 }
