@@ -25,12 +25,12 @@ STATAMIC_ALLOW_ADMIN_CHANGES=true
 
 ## Database Export
 
-A CP utility (Utilities → Database Export) that downloads the database as a
-`.sql` file for importing locally. Requires MySQL or MariaDB and `mysqldump` on
-the server. Session, cache and job tables are exported empty.
+A CP utility (Utilities → Database Export) that downloads the whole database,
+every table and row, as a `.sql` file for importing locally. Requires MySQL or
+MariaDB and `mysqldump` on the server.
 
-The file includes user accounts and form submissions, so only super users and
-roles granted the utility's permission can use it.
+The file includes user accounts, form submissions and sessions, so only super
+users and roles granted the utility's permission can use it.
 
 ## Config
 

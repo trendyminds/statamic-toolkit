@@ -13,13 +13,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class DatabaseExportController
 {
-    /**
-     * Tables whose rows are per-environment noise. Their structure is still exported.
-     *
-     * @var array<int, string>
-     */
-    protected const STRUCTURE_ONLY = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs'];
-
     public function __invoke(): BinaryFileResponse
     {
         $db = config('database.connections.'.config('database.default'));
@@ -29,9 +22,9 @@ class DatabaseExportController
         $path = storage_path('app/private/'.Str::uuid().'.sql');
         @mkdir(dirname($path), 0755, true);
 
-        // --skip-tz-utc keeps timestamps exactly as Laravel wrote them (UTC),
-        // so they don't shift when imported into a MySQL server in another time zone.
-        $base = [
+        // Every table, rows included. --skip-tz-utc keeps TIMESTAMP values exactly as
+        // stored, so they don't shift when imported into a MySQL server in another time zone.
+        $command = [
             'mysqldump',
             '--host='.$db['host'],
             '--port='.$db['port'],
@@ -40,12 +33,10 @@ class DatabaseExportController
             '--no-tablespaces',
             '--set-gtid-purged=OFF',
             '--skip-tz-utc',
+            $db['database'],
         ];
 
-        $ignore = array_map(fn ($table) => "--ignore-table={$db['database']}.{$table}", self::STRUCTURE_ONLY);
-
-        $this->dump([...$base, ...$ignore, $db['database']], $db['password'], $path);
-        $this->dump([...$base, '--no-data', $db['database'], ...self::STRUCTURE_ONLY], $db['password'], $path, append: true);
+        $this->dump($command, $db['password'], $path);
 
         $filename = Str::slug(config('app.name')).'-'.app()->environment().'-'.now()->format('Y-m-d-His').'.sql';
 
@@ -55,9 +46,9 @@ class DatabaseExportController
     /**
      * Run mysqldump and write its output to the file.
      */
-    protected function dump(array $command, ?string $password, string $path, bool $append = false): void
+    protected function dump(array $command, ?string $password, string $path): void
     {
-        $handle = fopen($path, $append ? 'a' : 'w');
+        $handle = fopen($path, 'w');
 
         $result = Process::env(['MYSQL_PWD' => (string) $password])
             ->timeout(300)
